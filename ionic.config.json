@@ -1,0 +1,7 @@
+{
+  "name": "mini-app-tarefas",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
