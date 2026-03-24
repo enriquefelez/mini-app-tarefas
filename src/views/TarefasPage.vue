@@ -10,8 +10,6 @@
     </ion-header>
 
     <ion-content class="ion-padding">
-
-      <!-- INPUT -->
       <ion-item>
         <ion-input
           label="Nova tarefa"
@@ -19,48 +17,54 @@
           v-model="novaTarefa"
           placeholder="Ex: Estudar Vue"
           :clear-input="true"
-          :error-text="erroTarefa"
-          :class="{'ion-invalid ion-touched': erroTarefa}"
         ></ion-input>
       </ion-item>
 
-      <!-- BOTÃO ADICIONAR -->
-      <ion-button expand="block" color="primary" @click="adicionarTarefa">
-        <ion-icon :icon="addOutline" slot="start" />
+      <ion-button expand="block" color="primary" @click="adicionarNova">
         Adicionar
       </ion-button>
 
-      <!-- LISTA VAZIA -->
-      <p v-if="tarefas.length === 0" class="ion-text-center ion-padding">
-        Nenhuma tarefa cadastrada.
+      <ion-item>
+        <ion-input
+          label="Buscar tarefa"
+          label-placement="floating"
+          v-model="busca"
+          placeholder="Digite para buscar"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>Filtro</ion-label>
+        <select v-model="filtroAtivo">
+          <option value="todas">Todas</option>
+          <option value="pendentes">Pendentes</option>
+          <option value="feitas">Feitas</option>
+        </select>
+      </ion-item>
+
+      <p class="ion-text-center ion-padding">
+        Pendentes: {{ totalPendentes }}
       </p>
 
-      <!-- LISTA -->
+      <p v-if="filtradas.length === 0" class="ion-text-center ion-padding">
+        Nenhuma tarefa encontrada.
+      </p>
+
       <ion-list v-else>
-        <ion-item v-for="(tarefa, index) in tarefas" :key="index">
-          
-          <ion-icon :icon="checkmarkCircleOutline" slot="start" />
-
-          <ion-label>{{ tarefa }}</ion-label>
-
-          <ion-button
-            slot="end"
-            fill="clear"
-            color="danger"
-            @click="removerTarefa(index)"
-          >
-            <ion-icon :icon="trashOutline" />
-          </ion-button>
-
-        </ion-item>
+        <CardTarefa
+          v-for="t in filtradas"
+          :key="t.id"
+          :tarefa="t"
+          @remover="remover"
+          @concluir="concluir"
+        />
       </ion-list>
-
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import {
   IonPage,
   IonHeader,
@@ -73,31 +77,26 @@ import {
   IonList,
   IonLabel,
   IonButtons,
-  IonBackButton,
-  IonIcon
+  IonBackButton
 } from '@ionic/vue'
 
-import {
-  addOutline,
-  trashOutline,
-  checkmarkCircleOutline
-} from 'ionicons/icons'
+import { useTarefas } from '../composables/useTarefas'
+import CardTarefa from '../components/CardTarefa.vue'
+
+const {
+  busca,
+  filtroAtivo,
+  filtradas,
+  totalPendentes,
+  adicionar,
+  remover,
+  concluir
+} = useTarefas()
 
 const novaTarefa = ref('')
-const tarefas = ref<string[]>([])
 
-// VALIDAÇÃO
-const erroTarefa = computed(() => {
-  return !novaTarefa.value.trim() ? 'Campo obrigatório' : ''
-})
-
-function adicionarTarefa() {
-  if (!novaTarefa.value.trim()) return
-  tarefas.value.push(novaTarefa.value)
+function adicionarNova() {
+  adicionar(novaTarefa.value)
   novaTarefa.value = ''
-}
-
-function removerTarefa(index: number) {
-  tarefas.value.splice(index, 1)
 }
 </script>
